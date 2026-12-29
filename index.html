@@ -305,7 +305,7 @@
       font-size: 0.88rem;
       margin-bottom: 5px;
     }
-    input[type="text"], textarea {
+    input[type="text"], input[type="email"], textarea {
       width: 100%;
       padding: 11px 12px;
       border: 1.5px solid var(--border);
@@ -318,6 +318,48 @@
       outline: none;
       border-color: var(--green);
       box-shadow: 0 0 0 2px rgba(28, 47, 36, 0.12);
+    }
+
+    /* Role Selector */
+    .role-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .role-option {
+      position: relative;
+      display: block;
+      margin: 0;
+      cursor: pointer;
+    }
+    .role-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .role-option span {
+      display: block;
+      text-align: center;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .role-option:hover span {
+      border-color: var(--green);
+      background: var(--beige-soft);
+    }
+    .role-option input:checked + span {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+    .role-option input:focus-visible + span {
+      box-shadow: 0 0 0 2px rgba(28, 47, 36, 0.25);
     }
 
     /* Status Alert */
@@ -507,11 +549,28 @@
       <div class="details-card">
         <div class="field">
           <label for="name">Full Name *</label>
-          <input id="name" type="text" required placeholder="e.g., Gowtham Jegathesan" />
+          <input id="name" type="text" required pattern="[A-Za-z\s]+" placeholder="e.g., Gowtham Jegathesan" />
         </div>
         <div class="field">
+          <label>You are *</label>
+          <div class="role-options" role="radiogroup" aria-label="Category">
+            <label class="role-option">
+              <input type="radio" name="userType" value="student" checked />
+              <span>Student</span>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="userType" value="others" />
+              <span>Others</span>
+            </label>
+          </div>
+        </div>
+        <div class="field" id="rollNoField">
           <label for="rollNo">Roll No. *</label>
-          <input id="rollNo" type="text" required placeholder="e.g., 230101" />
+          <input id="rollNo" type="text" inputmode="numeric" pattern="\d+" required placeholder="e.g., 230101" />
+        </div>
+        <div class="field" id="emailField" style="display:none;">
+          <label for="email">Email ID *</label>
+          <input id="email" type="email" placeholder="e.g., name@example.com" />
         </div>
         <div class="field">
           <label for="notes">Notes (optional)</label>
@@ -541,7 +600,7 @@
 
   <script>
     // Paste your deployed Google Apps Script Web App URL (ending in /exec):
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxeGmQV2bQQduNQzScK5LSmjkjPdNX5kK5__Q6MMv9n5PG_h2nLFNZby_KJI6Pu3azGVw/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyyNxmeBk_y0qmFm79eyUILPqiuDzEcDYmiU3fPTZHEVBZ3r4bK4DPR0TDbcj-7O9aM8Q/exec";
     const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 
     const state = {
@@ -626,6 +685,28 @@
     const form = document.getElementById("orderForm");
     const submitBtn = document.getElementById("submitBtn");
     const statusBox = document.getElementById("statusBox");
+    const rollNoField = document.getElementById("rollNoField");
+    const emailField = document.getElementById("emailField");
+    const rollNoInput = document.getElementById("rollNo");
+    const emailInput = document.getElementById("email");
+
+    function getUserType() {
+      const selected = form.querySelector('input[name="userType"]:checked');
+      return selected ? selected.value : "student";
+    }
+
+    function updateUserTypeUI() {
+      const isStudent = getUserType() === "student";
+      rollNoField.style.display = isStudent ? "block" : "none";
+      emailField.style.display = isStudent ? "none" : "block";
+      rollNoInput.required = isStudent;
+      emailInput.required = !isStudent;
+    }
+
+    form.querySelectorAll('input[name="userType"]').forEach(radio => {
+      radio.addEventListener("change", updateUserTypeUI);
+    });
+    updateUserTypeUI();
 
     function showStatus(type, msg) {
       statusBox.className = `status ${type}`;
@@ -652,15 +733,48 @@
       }
 
       const name = document.getElementById("name").value.trim();
-      const rollNo = document.getElementById("rollNo").value.trim();
-      if (!name || !rollNo) {
-        showStatus("error", "Please enter both your Full Name and Roll No.");
+      const isStudent = getUserType() === "student";
+      const rollNo = rollNoInput.value.trim();
+      const email = emailInput.value.trim();
+
+      const nameRegex = /^[A-Za-z\s]+$/;
+      const rollNoRegex = /^\d+$/;
+      const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+      if (!name) {
+        showStatus("error", "Please enter your Full Name.");
         return;
       }
+      if (!nameRegex.test(name)) {
+        showStatus("error", "Full Name should contain only letters and spaces.");
+        return;
+      }
+      if (isStudent) {
+        if (!rollNo) {
+          showStatus("error", "Please enter your Roll No.");
+          return;
+        }
+        if (!rollNoRegex.test(rollNo)) {
+          showStatus("error", "Roll No. should contain only numbers (integers).");
+          return;
+        }
+      } else {
+        if (!email) {
+          showStatus("error", "Please enter your Email ID.");
+          return;
+        }
+        if (!emailRegex.test(email)) {
+          showStatus("error", "Please enter a valid Email ID.");
+          return;
+        }
+      }
 
+      const identifier = isStudent ? rollNo : email;
       const payload = {
         name,
-        rollNo,
+        userType: isStudent ? "Student" : "Others",
+        rollNo: identifier,
+        email: isStudent ? "" : email,
         notes: document.getElementById("notes").value.trim(),
         items
       };
@@ -676,8 +790,9 @@
           body: JSON.stringify(payload)
         });
 
-        showStatus("success", `Done! ${items.length} jersey(s) recorded for ${name} (${rollNo}).`);
+        showStatus("success", `Done! ${items.length} jersey(s) recorded for ${name} (${identifier}).`);
         form.reset();
+        updateUserTypeUI();
         state.green = [""];
         state.offwhite = [];
         render();
