@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ground Zero — Jersey Order Form</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --card: #ffffff;
+      --green: #1c2f24;
+      --green-mid: #2f3f32;
+      --beige: #e6dfd1;
+      --text: #1b221e;
+      --muted: #5a665f;
+      --border: #d5cfc2;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container { max-width: 640px; margin: 0 auto; }
+
+    .header {
+      background: var(--green);
+      color: var(--beige);
+      padding: 24px;
+      border-radius: 14px 14px 0 0;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 1.5rem; letter-spacing: 0.04em; }
+    .header p { margin: 0; font-size: 0.92rem; opacity: 0.92; }
+
+    .card {
+      background: var(--card);
+      padding: 24px;
+      border-radius: 0 0 14px 14px;
+      border: 1px solid var(--border);
+      border-top: none;
+      box-shadow: 0 4px 16px rgba(28, 47, 36, 0.06);
+    }
+
+    .info-box {
+      background: #f9f7f2;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+    .info-box ul { margin: 6px 0 0; padding-left: 18px; }
+
+    table.size-chart {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 22px;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+    table.size-chart th, table.size-chart td {
+      border: 1px solid var(--border);
+      padding: 7px;
+    }
+    table.size-chart th {
+      background: var(--green-mid);
+      color: #fff;
+      font-weight: 600;
+    }
+    table.size-chart tr:nth-child(even) td { background: #faf8f4; }
+
+    .field { margin-bottom: 18px; }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px rgba(28, 47, 36, 0.14);
+    }
+
+    .variant-card {
+      background: #f9f7f2;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .variant-img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      display: block;
+      cursor: zoom-in;
+      background: #fff;
+    }
+    .img-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: -8px 0 12px;
+      text-align: right;
+    }
+
+    .variant-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .variant-title { font-weight: 700; font-size: 0.96rem; color: var(--green); }
+    .variant-sub { font-size: 0.82rem; color: var(--muted); }
+    .qty-select { width: 90px !important; flex-shrink: 0; }
+
+    .size-slots {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .size-slot label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin: 6px 0 14px;
+      text-align: right;
+    }
+    .summary strong { color: var(--green); }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .status {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .status.success {
+      display: block;
+      background: #e8f3ec;
+      color: #1c4a2d;
+      border: 1px solid #b8d8c2;
+    }
+    .status.error {
+      display: block;
+      background: #fdecec;
+      color: #8c2626;
+      border: 1px solid #e6b8b8;
+    }
+
+    /* Lightbox modal for zooming images */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 92vh;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>GROUND ZERO — Jersey Order</h1>
+      <p>Choose how many of each jersey you want, then pick each size.</p>
+    </div>
+
+    <div class="card">
+      <div class="info-box">
+        <strong>Order Details:</strong>
+        <ul>
+          <li><strong>Green + Beige</strong> is the <strong>main jersey</strong> for the event.</li>
+          <li><strong>Off-White + Green</strong> is an <strong>optional variant</strong> you can buy as well (instead of or in addition to the main jersey).</li>
+          <li>Price per jersey will be <strong>less than ₹400</strong> (exact final amount will be shared once orders close).</li>
+        </ul>
+      </div>
+
+      <table class="size-chart" aria-label="Jersey Size Chart">
+        <thead>
+          <tr><th>Size</th><th>Chest</th><th>Length</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>XS</td><td>36</td><td>25</td></tr>
+          <tr><td>S</td><td>38</td><td>26</td></tr>
+          <tr><td>M</td><td>40</td><td>27</td></tr>
+          <tr><td>L</td><td>42</td><td>28</td></tr>
+          <tr><td>XL</td><td>44</td><td>29</td></tr>
+          <tr><td>XXL</td><td>46</td><td>30</td></tr>
+        </tbody>
+      </table>
+
+      <form id="orderForm">
+        <div class="field">
+          <label for="name">Full Name *</label>
+          <input id="name" name="name" type="text" required placeholder="e.g., Gowtham Jegathesan" />
+        </div>
+
+        <div class="field">
+          <label for="rollNo">Roll No. *</label>
+          <input id="rollNo" name="rollNo" type="text" required placeholder="e.g., 230101" />
+        </div>
+
+        <!-- Green + Beige -->
+        <div class="variant-card">
+          <img
+            src="green.png"
+            alt="Green + Beige Main Event Jersey (Front and Back)"
+            class="variant-img"
+            onclick="openLightbox(this.src)"
+          />
+          <div class="img-hint">Tap image to zoom</div>
+          <div class="variant-header">
+            <div>
+              <div class="variant-title">Green + Beige (Main Event Jersey)</div>
+              <div class="variant-sub">Select quantity</div>
+            </div>
+            <select id="greenQty" class="qty-select" aria-label="Green + Beige quantity">
+              <option value="0">0</option>
+              <option value="1" selected>1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+          <div id="greenSizes" class="size-slots"></div>
+        </div>
+
+        <!-- Off-White + Green -->
+        <div class="variant-card">
+          <img
+            src="off white.png"
+            alt="Off-White + Green Optional Variant Jersey (Front and Back)"
+            class="variant-img"
+            onclick="openLightbox(this.src)"
+          />
+          <div class="img-hint">Tap image to zoom</div>
+          <div class="variant-header">
+            <div>
+              <div class="variant-title">Off-White + Green (Optional Variant)</div>
+              <div class="variant-sub">Select quantity</div>
+            </div>
+            <select id="offwhiteQty" class="qty-select" aria-label="Off-White + Green quantity">
+              <option value="0" selected>0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+          <div id="offwhiteSizes" class="size-slots"></div>
+        </div>
+
+        <div class="summary" id="totalSummary">Total jerseys: <strong>1</strong></div>
+
+        <div class="field">
+          <label for="notes">Any other notes? (optional)</label>
+          <textarea id="notes" name="notes" rows="2" placeholder="Optional note"></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">Submit Order</button>
+        <div id="statusBox" class="status"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Image zoom modal -->
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Zoomed jersey preview" />
+  </div>
+
+  <script>
+    // Paste your deployed Google Apps Script Web App URL here:
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxeGmQV2bQQduNQzScK5LSmjkjPdNX5kK5__Q6MMv9n5PG_h2nLFNZby_KJI6Pu3azGVw/exec";
+
+    const greenQty = document.getElementById("greenQty");
+    const offwhiteQty = document.getElementById("offwhiteQty");
+    const greenSizes = document.getElementById("greenSizes");
+    const offwhiteSizes = document.getElementById("offwhiteSizes");
+    const totalSummary = document.getElementById("totalSummary");
+    const form = document.getElementById("orderForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    function openLightbox(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    function renderSizeSelectors(container, qty, labelPrefix, dataVariant) {
+      const existing = Array.from(container.querySelectorAll("select")).map(s => s.value);
+      container.innerHTML = "";
+
+      for (let i = 1; i <= qty; i++) {
+        const slot = document.createElement("div");
+        slot.className = "size-slot";
+        const id = `${dataVariant.replace(/\W+/g, "_")}_${i}`;
+        slot.innerHTML = `
+          <label for="${id}">${labelPrefix} #${i} Size *</label>
+          <select id="${id}" data-variant="${dataVariant}" required>
+            <option value="" disabled selected>Select size</option>
+            <option value="XS">XS</option>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+            <option value="XXL">XXL</option>
+          </select>
+        `;
+        if (existing[i - 1]) slot.querySelector("select").value = existing[i - 1];
+        container.appendChild(slot);
+      }
+    }
+
+    function updateAll() {
+      const g = parseInt(greenQty.value, 10) || 0;
+      const o = parseInt(offwhiteQty.value, 10) || 0;
+      renderSizeSelectors(greenSizes, g, "Green + Beige", "Green + Beige (Main)");
+      renderSizeSelectors(offwhiteSizes, o, "Off-White + Green", "Off-White + Green (Optional)");
+      totalSummary.innerHTML = `Total jerseys: <strong>${g + o}</strong>`;
+    }
+
+    greenQty.addEventListener("change", updateAll);
+    offwhiteQty.addEventListener("change", updateAll);
+    updateAll();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusBox.className = "status";
+      statusBox.textContent = "";
+
+      const sizeSelects = form.querySelectorAll(".size-slot select");
+      if (sizeSelects.length === 0) {
+        statusBox.className = "status error";
+        statusBox.textContent = "Please select at least 1 jersey to order.";
+        return;
+      }
+
+      const items = Array.from(sizeSelects).map(sel => ({
+        variant: sel.dataset.variant,
+        size: sel.value,
+        qty: 1
+      }));
+
+      const payload = {
+        name: document.getElementById("name").value.trim(),
+        rollNo: document.getElementById("rollNo").value.trim(),
+        notes: document.getElementById("notes").value.trim(),
+        items
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        statusBox.className = "status success";
+        statusBox.textContent = `Order submitted! ${items.length} jersey(s) recorded.`;
+        form.reset();
+        updateAll();
+      } catch (err) {
+        statusBox.className = "status error";
+        statusBox.textContent = "Could not submit right now. Please check your connection and try again.";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Order";
+      }
+    });
+  </script>
+</body>
+</html>
